@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+      .release{
+        width:200px;
+        height:50px;
+        background-color:#ffffff;
+        font-size:18px;
+        padding:15px 30px;
+      }
+      .sidebar {
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+          align-items: stretch;
+      
+          width: 250px;
+          height: 100vh;
+          box-sizing: border-box;
+      
+          position: fixed;
+          top: 0;
+          right: 0;
+      
+          background: #2c2c2c;
+          padding: 12px;
+          border: 2px solid #111;
+          border-radius: 0px;
+      
+          box-shadow: -4px 0px 12px rgba(0,0,0,0.2);
+      }
+
+      .money{
+        color: white;
+        text-align: center;
+        margin: 0;
+        padding: 15px;
+        background: #444;
+        border-bottom: 2px solid #111;
+      }
+      
+      .upgrade {
+        background: #f5f5f5;
+        padding: 10px;
+        border-radius: 1px;
+        border: 1px solid #ccc;
+    
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    
+        text-align: left;
+        cursor: pointer;
+    }
+    
+    .upgrade img {
+        width: 60px;
+        height: 50px;
+        object-fit: cover;
+        flex-shrink: 0;
+        border-radius: 0px;
+        border: 1px solid black;
+      
+    }
+    
+    .upgrade p {
+        margin: 0;
+    }
+    
+    .upgrade:hover {
+        border: 1px solid red;
+        transform: scale(1.05);
+    }
+    </style>
+</head>
+<body>
+        <div id="upgradeMenu" class="sidebar">
+          <div class="money">Angry Politicians: <span id="count">0</span></div>
+
+          <button onclick="upgrade()" class="upgrade">
+                  <img src="https://via.placeholder.com/200" alt="Example Image" width="50" height="25">
+                  <p>Hippie (Cost: <span id="cost">10</span> Angry Politicians)</p>
+          </button>
+  
+          <button onclick="upgradeHippiePower()" class="upgrade">
+              <img src="https://via.placeholder.com/200" alt="Example Image" width="50" height="25">
+              <p>¨Magic Mushrooms¨ (Cost: <span id="powerCost">500</span> Angry Politicians)</p>
+          </button>
+  
+          <button onclick="enableAuto()" class="upgrade">
+            <img src="https://via.placeholder.com/200" alt="Example Image" width="50" height="25">
+            <p>Peta! (Requires <span id="aCost">5</span> Hippies)</p>
+          </button>
+        
+      </div>
+    <h2>Per Click: <span id="clickValue">1</span></h2>
+    <h2>Hippies: <span id="level">1</span></h2>
+    <h2>¨Mushrooms¨: <span id="hippiePower">1</span></h2>
+    <h2>Time Till Break: <span id="time">10</span></h2>
+    <h2>Cracks: <span id="power">0</span></h2>
+    <h3><span id="alerts"></span></h3>
+
+    <button onclick="start()" class="release">CRACK</button>
+
+    <script>
+        let count = 0;
+        let level = 1;
+        let upgradeCost = 10;
+        let alertMessage = "";
+
+        let hippiePower = 1;
+        let powerCost = 500;
+
+        let autoEnabled = false;
+        let aCost = 5;
+        let autoInterval = null;
+        let autoSpeed = 1000;
+
+        let launchPower = 0;
+        let timeLeft = 10;
+        let clicking = false;
+        let cooldown = false;
+        let cooldownTime = 3;
+        let timer = null;
+
+        function update() {
+            document.getElementById("count").innerText = count;
+            document.getElementById("level").innerText = level;
+            document.getElementById("alerts").innerText = alertMessage;
+            document.getElementById("cost").innerText = upgradeCost;
+            document.getElementById("aCost").innerText = aCost;
+            document.getElementById("time").innerText = timeLeft;
+            document.getElementById("power").innerText = launchPower;
+            document.getElementById("hippiePower").innerText = hippiePower;
+            document.getElementById("powerCost").innerText = powerCost;
+            document.getElementById("clickValue").innerText = level * hippiePower;
+        }
+
+        function start() {
+          if (clicking) {
+              launchPower += level * hippiePower;
+              update();
+          } else if (cooldown) {
+              return;
+          } else {
+              document.getElementById("upgradeMenu").style.display = "none";
+              launchPower = 0;
+              timeLeft = 10;
+              clicking = true;
+              alertMessage = "CRACK IT!";
+      
+              update();
+      
+              timer = setInterval(function() {
+                  timeLeft--;
+                  update();
+      
+                  if (timeLeft <= 0) {
+                      clearInterval(timer);
+                      clicking = false;
+                      launch();
+      
+                      cooldown = true;
+      
+                      setTimeout(function() {
+                          cooldown = false;
+                          update();
+                      }, 5000);
+                  }
+              }, 1000);
+          }
+      }
+
+        function increase() {
+            if (clicking) {
+                launchPower += level * hippiePower;
+                update();
+            }
+        }
+
+        function launch() {
+            let distance = launchPower * 2;
+            let earned = Math.floor(distance);
+
+            count += earned;
+
+            alertMessage = "You Traveled " + distance +
+                " Meters And Made " + earned + " Politicians Angry!";
+
+            launchPower = 0;
+            timeLeft = 10;
+
+            document.getElementById("upgradeMenu").style.display = "block";
+
+            update();
+        }
+
+        function upgrade() {
+            if (count >= upgradeCost) {
+                count -= upgradeCost;
+                level++;
+
+                upgradeCost = Math.ceil(upgradeCost * 1.2);
+                alertMessage = "Hired!";
+            } else {
+                alertMessage = "Not enough angry politicians!";
+            }
+
+            update();
+        }
+
+        function upgradeHippiePower() {
+            if (count >= powerCost) {
+                count -= powerCost;
+                hippiePower *= 2;
+
+                powerCost = Math.ceil(powerCost * 5);
+                alertMessage = "Hippies use drugs!(2x power!)";
+            } else {
+                alertMessage = "Not enough angry politicians!";
+            }
+
+            update();
+        }
+
+        function enableAuto() {
+            if (level >= aCost) {
+                if (!autoEnabled) {
+                    autoEnabled = true;
+                    alertMessage = "Peta joins in! (Auto enabled!)";
+                } else {
+                    autoSpeed = Math.max(50, autoSpeed - 200);
+                    alertMessage = "Peta sends in more animal kissers! (Auto upgraded!)";
+                }
+
+                if (autoInterval) clearInterval(autoInterval);
+
+                autoInterval = setInterval(function() {
+                    if (clicking) {
+                        increase();
+                    }
+                }, autoSpeed);
+
+                aCost = Math.ceil(aCost * 2);
+            } else {
+                alertMessage = "Not enough angry politicians!";
+            }
+
+            update();
+        }
+
+        update();
+    </script>
+</body>
+</html>
